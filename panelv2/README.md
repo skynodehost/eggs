@@ -22,6 +22,7 @@ now tries the download up to three times. The second try has always worked. Look
 | Project Zomboid | The game asks for an 8 GB Java heap, so a smaller plan's server gets killed for using too much memory during startup | At startup the heap is set to the plan's memory minus about 15% |
 | The Isle | No `steam_appid.txt`, so Steam fails to start ("AppId: 0"). The ready text "Session started succesfully!" no longer appears, so the panel showed "starting" forever | Writes the file at startup (376210). Also treats "Load map complete" as ready |
 | Sons Of The Forest | Crashes in Wine during its own internet reachability test | That test is skipped by default (`SKIP_TESTS=true`). Default image is production's `ghcr.io/parkervcp/yolks:wine_latest` |
+| FiveM | Off by default, so customers ran a bare server.cfg without txAdmin | txAdmin is on by default (`TXADMIN_ENABLE=1`). It needs a second port for its web page: the panel's txAdmin page sets `TXHOST_TXA_PORT` with one click |
 | NeoForge | Current NeoForge needs Java 25 | `java_25` is now the default image |
 | tshock | Current tShock needs .NET 9 | `dotnet_9` is now the default image |
 
