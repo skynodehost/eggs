@@ -7,7 +7,7 @@
     "exported_at": "2026-10-27T20:28:53+00:00",
     "name": "Vanilla Bedrock",
     "author": "nicholas@skynode.pro",
-    "description": "Bedrock Edition (also known as the Bedrock Version, Bedrock Codebase, Bedrock Engine or just Bedrock) refers to the multi-platform family of editions of Minecraft developed by Mojang AB, Microsoft Studios, 4J Studios, and SkyBox Labs. Prior to this term, as the engine originated with Pocket Edition, this entire product family was referred to as \"Pocket Edition\", \"MCPE\", or \"Pocket/Windows 10 Edition\".\r\n\r\nSkynode build: the panel writes transport=nethernet and server-udp-ports with the public allocation IP into server.properties on every boot so Bedrock 26.51+ clients can join through Pterodactyl. Repo: https://github.com/skynodehost/eggs",
+    "description": "Bedrock Edition (also known as the Bedrock Version, Bedrock Codebase, Bedrock Engine or just Bedrock) refers to the multi-platform family of editions of Minecraft developed by Mojang AB, Microsoft Studios, 4J Studios, and SkyBox Labs. Prior to this term, as the engine originated with Pocket Edition, this entire product family was referred to as \"Pocket Edition\", \"MCPE\", or \"Pocket/Windows 10 Edition\".\r\n\r\nSkynode build: the panel writes transport=nethernet, server-public-ip (the public allocation IP) and server-udp-ports (the allocation port) into server.properties on every boot so Bedrock 26.51+ clients can join through Pterodactyl. Repo: https://github.com/skynodehost/eggs",
     "features": null,
     "docker_images": {
         "ghcr.io/parkervcp/yolks:debian": "ghcr.io/parkervcp/yolks:debian"
@@ -15,7 +15,7 @@
     "file_denylist": [],
     "startup": "./bedrock_server",
     "config": {
-        "files": "{\n    \"server.properties\": {\n        \"parser\": \"properties\",\n        \"find\": {\n            \"server-port\": \"{{server.build.default.port}}\",\n            \"server-name\": \"{{server.build.env.SERVERNAME}}\",\n            \"gamemode\": \"{{server.build.env.GAMEMODE}}\",\n            \"difficulty\": \"{{server.build.env.DIFFICULTY}}\",\n            \"allow-cheats\": \"{{server.build.env.CHEATS}}\",\n            \"transport\": \"{{server.build.env.TRANSPORT}}\",\n            \"server-udp-ports\": \"{{server.build.default.ip}}:{{server.build.default.port}}:{{server.build.default.port}}\"\n        }\n    }\n}",
+        "files": "{\n    \"server.properties\": {\n        \"parser\": \"properties\",\n        \"find\": {\n            \"server-port\": \"{{server.build.default.port}}\",\n            \"server-name\": \"{{server.build.env.SERVERNAME}}\",\n            \"gamemode\": \"{{server.build.env.GAMEMODE}}\",\n            \"difficulty\": \"{{server.build.env.DIFFICULTY}}\",\n            \"allow-cheats\": \"{{server.build.env.CHEATS}}\",\n            \"transport\": \"{{server.build.env.TRANSPORT}}\",\n            \"server-public-ip\": \"{{server.build.default.ip}}\",\n            \"server-udp-ports\": \"{{server.build.default.port}}\"\n        }\n    }\n}",
         "startup": "{\n    \"done\": \"Server started\"\n}",
         "logs": "{}",
         "stop": "stop"

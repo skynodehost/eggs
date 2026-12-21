@@ -13,7 +13,8 @@ RakNet at all. NetherNet works in two stages:
 
 1. The client does HTTP signaling over **TCP** on `server-port`.
 2. Gameplay runs over **UDP** on the ports listed in `server-udp-ports`. The
-   server advertises that list, including the IP, to the client.
+   server advertises those ports to the client, on the address in
+   `server-public-ip` (or its own addresses when that is empty).
 
 The stock egg never writes `transport` or `server-udp-ports`, and its install
 script restores the old `server.properties` over the new one on every reinstall.
@@ -28,13 +29,19 @@ That produces two failures on Pterodactyl:
 
 ## What this egg changes
 
-Two keys are added to the egg's `server.properties` find block, which Wings
+Three keys are added to the egg's `server.properties` find block, which Wings
 applies before every start:
 
 | Key | Value |
 |---|---|
 | `transport` | `{{server.build.env.TRANSPORT}}` (default `nethernet`) |
-| `server-udp-ports` | `{{server.build.default.ip}}:{{server.build.default.port}}:{{server.build.default.port}}` |
+| `server-public-ip` | `{{server.build.default.ip}}` |
+| `server-udp-ports` | `{{server.build.default.port}}` |
+
+Earlier versions of this egg put the IP inside `server-udp-ports`
+(`ip:port:port`). Bedrock 1.26.71 still accepts that, but logs
+`IP prefixes in server-udp-ports are deprecated. Set server-public-ip=... and
+use port mappings without IP prefixes.`, so the IP now has its own key.
 
 The primary allocation is therefore used for both signaling (TCP) and gameplay
 (UDP), and the advertised address is the public allocation IP. Wings publishes
@@ -65,6 +72,7 @@ reference as `{{server.build.env.SERVER_UDP_PORTS}}`.
 2. Restart each Bedrock server. No reinstall is needed; Wings rewrites
    `server.properties` on start. Servers that still have `./start.sh` as their
    startup command must be set back to `./bedrock_server` first.
-3. Confirm `server.properties` shows `transport=nethernet` and a
-   `server-udp-ports` line that starts with the node's public IP.
+3. Confirm `server.properties` shows `transport=nethernet`,
+   `server-public-ip` set to the node's public IP, and `server-udp-ports` set
+   to the allocation port, and that the console has no deprecation warning.
 4. Test a join from a 26.60 client.
