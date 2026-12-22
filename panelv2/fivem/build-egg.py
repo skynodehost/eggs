@@ -8,6 +8,8 @@ egg_path = os.path.join(here, '..', 'egg-fivem.json')
 egg = json.load(open(egg_path, encoding='utf-8'))
 deploy = open(os.path.join(here, 'skynode-deploy.py'), encoding='utf-8').read()
 assert 'SKYNODE_PY' not in deploy
+sync = open(os.path.join(here, 'license-sync.sh'), encoding='utf-8').read()
+assert 'SKYNODE_SH' not in sync
 
 script = egg['scripts']['installation']['script'].replace('\r\n', '\n')
 script = script.split('\n# Skynode: deploy the server type')[0].rstrip('\n')
@@ -22,6 +24,10 @@ if [ "${TXADMIN_ENABLE}" == "1" ]; then
   cat > /tmp/skynode-deploy.py <<'SKYNODE_PY'
 ''' + deploy + '''SKYNODE_PY
   SN_ROOT=/mnt/server python3 /tmp/skynode-deploy.py || exit 1
+  # Copies a key set on the Startup page into txAdmin's server.cfg at every start (see startup).
+  mkdir -p /mnt/server/.skynode
+  cat > /mnt/server/.skynode/license-sync.sh <<'SKYNODE_SH'
+''' + sync + '''SKYNODE_SH
 fi
 
 echo "install complete"
@@ -29,7 +35,9 @@ echo "install complete"
 egg['scripts']['installation']['script'] = script
 
 startup = egg['startup']
-prefix = 'TXHOST_FXS_PORT=${SERVER_PORT} TXHOST_MAX_SLOTS={{MAX_PLAYERS}} TXHOST_PROVIDER_NAME=Skynode '
+sync_cmd = '[ -f .skynode/license-sync.sh ] && sh .skynode/license-sync.sh; '
+prefix = sync_cmd + 'TXHOST_FXS_PORT=${SERVER_PORT} TXHOST_MAX_SLOTS={{MAX_PLAYERS}} TXHOST_PROVIDER_NAME=Skynode '
+startup = startup.replace(sync_cmd, '')
 startup = re.sub(r'^TXHOST_FXS_PORT=\S+ TXHOST_MAX_SLOTS=\S+ TXHOST_PROVIDER_NAME=\S+ ', '', startup)
 egg['startup'] = prefix + startup
 
@@ -50,7 +58,7 @@ have = {v['env_variable'] for v in egg['variables']}
 egg['variables'] += [v for v in new if v['env_variable'] not in have]
 for v in egg['variables']:
     if v['env_variable'] == 'FIVEM_LICENSE':
-        v['description'] = 'Your server license key from portal.cfx.re (cfxk_...). The panel\'s txAdmin page also writes it into server.cfg.'
+        v['description'] = 'Your server license key from portal.cfx.re (cfxk_...). Used from the next start: saving it on the panel\'s txAdmin page restarts the server straight away.'
         v['rules'] = 'required|string|max:64'
 
 egg['description'] = re.sub(r'\s*Skynode:.*$', '', egg.get('description') or '', flags=re.S) + (

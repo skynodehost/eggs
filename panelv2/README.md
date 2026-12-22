@@ -73,6 +73,7 @@ Fixes to the official eggs:
   - makes txAdmin's owner login `owner` with a one-time password, saved in `.skynode/txadmin-login.json` so the panel's txAdmin page can show it.
 - **Server type** (`FRAMEWORK`): `cfx` (CFX Default) unless changed. The panel's txAdmin page switches to ESX Legacy, QBCore, Qbox or vMenu. It makes the server's database, passes its login in the hidden `SN_DB_*` variables and reinstalls. Each type gets its own folder (`txData/ESXLegacy.base`, ...). A folder that is replaced is renamed with the date, never deleted.
 - **Startup** passes txAdmin `TXHOST_FXS_PORT` (the game port), `TXHOST_MAX_SLOTS` (the plan's players) and `TXHOST_PROVIDER_NAME=Skynode`.
+- **A key set on the Startup page works too.** txAdmin starts the game server from its own folder's `server.cfg`, which ignores the Startup page. The install writes `.skynode/license-sync.sh`, and the startup runs it before every start: it copies a valid `FIVEM_LICENSE` into that `server.cfg` and turns autostart on.
 - **No license key, no autostart.** txAdmin only starts the game server by itself when `FIVEM_LICENSE` is a real key. Otherwise it would retry every few seconds until Cfx.re blocks the address. Saving the key on the panel turns autostart on.
 - GitHub downloads use codeload, not GitHub's API, which allows 60 calls an hour per address. QBCore alone downloads about 70 repositories.
 
